@@ -54,7 +54,7 @@ flowchart LR
 推荐环境：Debian 12 / Ubuntu、Python 3.11+、已运行的 3x-ui。
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/bigDeer2024/xui-board-prism.git
 cd xui-board-prism
 cp config.example.json config.json
 ```
@@ -114,6 +114,13 @@ sudo PUBLIC_HOST=dashboard.example.com ./harden-security.sh
 | `display_names` | 显示名映射 | 可选 |
 | `hidden_clients` | 隐藏指定客户端 | 可选 |
 
+### TLS 校验说明
+
+`config.example.json` 默认将 `verify_tls` 设为 `false`，是为了兼容 `panel_url` 指向 `https://127.0.0.1:...` 时证书主机名不匹配的常见场景。  
+如果你的 `panel_url` 使用了证书正确覆盖的域名，建议改为 `true`。
+
+`harden-security.sh` 会复用 3x-ui 已配置的 TLS 证书；公开入口的 `PUBLIC_HOST` 应当被该证书的 SAN/CN 覆盖，否则浏览器会报告证书名称不匹配。
+
 ### 发布前自检
 
 ```bash
@@ -149,7 +156,7 @@ xui-board Prism is a small self-hosted dashboard for 3x-ui focused on **usage vi
 ### Install
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/bigDeer2024/xui-board-prism.git
 cd xui-board-prism
 cp config.example.json config.json
 # edit config.json

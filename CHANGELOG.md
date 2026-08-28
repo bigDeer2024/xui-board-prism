@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.4.1
+
+- Fix README clone URL for the public repository.
+- Restore missing `docs/` preview assets and `.github/workflows/ci.yml` in the public package.
+- Make `harden-security.sh` and `undo-security.sh` work from the repository's actual clone directory instead of assuming `/opt/xui-board`.
+- Add beginner-oriented `QUICKSTART.md`.
+- Clarify TLS verification and certificate hostname requirements.
+
 ## 2.4.0 — Prism
 
 - Reworked single-page glassmorphism interface.

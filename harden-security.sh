@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_DIR="${APP_DIR:-/opt/xui-board}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_DIR="${APP_DIR:-$SCRIPT_DIR}"
 SERVICE_USER="${SERVICE_USER:-xui-board}"
 PUBLIC_PORT="${PUBLIC_PORT:-8443}"
 PUBLIC_HOST="${PUBLIC_HOST:-YOUR_HOST}"
