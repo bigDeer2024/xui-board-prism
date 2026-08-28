@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#090b12" id="themeColor">
+<title>线路中心 · Prism</title>
+<style>
+:root{
+  --page:#080a10;
+  --page2:#0d1018;
+  --text:#f6f8fd;
+  --text-2:#c7d0df;
+  --muted:#8d98ab;
+  --line:rgba(255,255,255,.11);
+  --line-2:rgba(255,255,255,.065);
+  --glass:rgba(16,20,30,.30);
+  --glass-strong:rgba(16,20,30,.47);
+  --glass-hover:rgba(22,28,42,.42);
+  --shadow:0 28px 90px rgba(0,0,0,.34);
+  --blue:#6f8dff;
+  --cyan:#5de5ff;
+  --purple:#a678ff;
+  --pink:#ff77b7;
+  --green:#51e29d;
+  --orange:#ffbe6a;
+  --danger:#ff7180;
+  --radius:26px;
+  --font: "SF Pro Display","Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+}
+html[data-theme="light"]{
+  --page:#edf3fb;
+  --page2:#e9eef7;
+  --text:#172033;
+  --text-2:#3d4a60;
+  --muted:#738097;
+  --line:rgba(35,49,76,.13);
+  --line-2:rgba(35,49,76,.075);
+  --glass:rgba(255,255,255,.36);
+  --glass-strong:rgba(255,255,255,.58);
+  --glass-hover:rgba(255,255,255,.66);
+  --shadow:0 28px 80px rgba(62,87,126,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--page)}
+body{
+  margin:0;min-height:100vh;color:var(--text);font-family:var(--font);
+  background:var(--page);font-weight:440;letter-spacing:-.012em;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+button,input,a{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{color:inherit}
+::selection{background:rgba(111,141,255,.34)}
+.bg{
+  position:fixed;inset:0;z-index:-5;overflow:hidden;
+  background:
+    radial-gradient(900px 650px at 10% -5%,rgba(95,126,255,.20),transparent 64%),
+    radial-gradient(760px 620px at 102% 8%,rgba(255,105,180,.15),transparent 62%),
+    radial-gradient(760px 600px at 60% 110%,rgba(78,225,255,.14),transparent 65%),
+    linear-gradient(180deg,var(--page),var(--page2));
+}
+.mesh{position:absolute;inset:-12%;filter:blur(32px);opacity:.72;transform:translateZ(0)}
+.mesh::before,.mesh::after{content:"";position:absolute;border-radius:999px;mix-blend-mode:screen;animation:drift 18s ease-in-out infinite alternate}
+.mesh::before{width:520px;height:520px;left:8%;top:18%;background:radial-gradient(circle at 38% 35%,rgba(92,130,255,.62),rgba(148,99,255,.22) 44%,transparent 72%)}
+.mesh::after{width:560px;height:560px;right:4%;top:30%;background:radial-gradient(circle at 40% 35%,rgba(255,100,177,.46),rgba(76,220,255,.22) 48%,transparent 73%);animation-duration:24s}
+.orb{position:absolute;width:480px;height:480px;left:37%;bottom:-250px;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(83,235,203,.36),rgba(84,123,255,.14) 55%,transparent 75%);animation:drift2 21s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(72px,-38px,0) scale(1.08)}}
+@keyframes drift2{to{transform:translate3d(-48px,-60px,0) scale(1.1)}}
+.grid-noise{
+  position:fixed;inset:0;z-index:-4;pointer-events:none;opacity:.19;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 86%);
+}
+.wrap{width:min(1400px,calc(100% - 32px));margin:auto;padding:18px 0 70px}
+.glass{
+  position:relative;
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 36%,transparent 72%),
+    var(--glass);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow),inset 0 1px rgba(255,255,255,.085);
+  backdrop-filter:blur(34px) saturate(185%);
+  -webkit-backdrop-filter:blur(34px) saturate(185%);
+}
+.glass::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.09),transparent 38%);
+  opacity:.9;
+}
+.topbar{
+  position:sticky;top:12px;z-index:50;border-radius:22px;padding:10px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{
+  width:42px;height:42px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#5c7cff 0%,#8a72ff 47%,#f077bb 100%);
+  box-shadow:0 12px 30px rgba(97,108,255,.28);font-weight:850;color:white
+}
+.brand strong{font-size:16px;font-weight:760;letter-spacing:-.02em}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px;letter-spacing:.02em}
+.toplinks{display:flex;gap:5px;padding:4px;border:1px solid var(--line-2);background:rgba(255,255,255,.025);border-radius:13px}
+.toplinks button{
+  border:0;background:transparent;padding:8px 11px;border-radius:10px;cursor:pointer;color:var(--muted);
+  transition:background .22s,color .22s,transform .22s
+}
+.toplinks button:hover{color:var(--text);background:rgba(255,255,255,.065);transform:translateY(-1px)}
+.theme{
+  border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:13px;
+  height:40px;padding:0 13px;cursor:pointer;color:var(--text-2);transition:.2s
+}
+.theme:hover{background:rgba(255,255,255,.07);transform:translateY(-1px)}
+.hero{
+  min-height:520px;display:grid;grid-template-columns:1.08fr .92fr;gap:30px;align-items:center;padding:48px 12px 20px;
+}
+.kicker{display:flex;align-items:center;gap:9px;color:var(--text-2);font-size:12px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px rgba(81,226,157,.08),0 0 22px rgba(81,226,157,.75)}
+.hero h1{font-size:clamp(44px,6.4vw,86px);line-height:.98;margin:18px 0 17px;font-weight:780;letter-spacing:-.055em}
+.hero h1 .soft{
+  background:linear-gradient(100deg,#fff 8%,#b9c9ff 39%,#c8a4ff 66%,#ff9fca 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+html[data-theme="light"] .hero h1 .soft{
+  background:linear-gradient(100deg,#16203a 5%,#4967d9 42%,#8b59da 68%,#d74f9c 98%);
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.hero p{font-size:15px;line-height:1.85;color:var(--text-2);max-width:760px;margin:0}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}
+.primary,.secondary{
+  border-radius:14px;padding:11px 15px;cursor:pointer;transition:.24s;
+  border:1px solid var(--line)
+}
+.primary{border-color:transparent;color:#fff;background:linear-gradient(135deg,#5578ff,#8a68ff 58%,#ee76b7);box-shadow:0 14px 32px rgba(93,105,255,.28)}
+.secondary{background:rgba(255,255,255,.035);color:var(--text-2)}
+.primary:hover,.secondary:hover{transform:translateY(-2px)}
+.hero-visual{height:395px;border-radius:34px;overflow:hidden;display:grid;place-items:center}
+.radar{
+  width:286px;height:286px;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:conic-gradient(from 210deg,rgba(92,126,255,.9),rgba(87,226,255,.8),rgba(107,232,169,.72),rgba(255,115,184,.8),rgba(165,108,255,.9),rgba(92,126,255,.9));
+  box-shadow:0 0 95px rgba(108,111,255,.22);animation:spin 16s linear infinite
+}
+.radar::before{content:"";position:absolute;inset:18px;border-radius:50%;background:rgba(10,13,21,.58);backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.12)}
+html[data-theme="light"] .radar::before{background:rgba(255,255,255,.56)}
+.radar::after{content:"";position:absolute;inset:55px;border-radius:50%;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 26px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.018)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.radar-content{z-index:2;text-align:center;animation:spin 16s linear infinite reverse}
+.radar-content b{font-size:56px;font-weight:760;letter-spacing:-.06em}.radar-content span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.section{scroll-margin-top:96px;margin-top:32px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 5px 14px}
+.section-head h2{margin:0;font-size:24px;font-weight:720;letter-spacing:-.035em}
+.section-head p{margin:6px 0 0;color:var(--muted);font-size:12px}
+.sample{color:var(--muted);font-size:11px}
+.bento{display:grid;grid-template-columns:1.18fr .82fr .82fr 1.18fr;gap:12px}
+.metric{border-radius:var(--radius);padding:19px 20px;min-height:135px;overflow:hidden}
+.metric .label{color:var(--muted);font-size:11px}.metric strong{display:block;font-size:28px;font-weight:720;letter-spacing:-.045em;margin-top:17px}.metric small{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+.metric.big{background:linear-gradient(135deg,rgba(90,122,255,.16),rgba(119,101,255,.06) 45%,transparent),var(--glass)}
+.toolbar{
+  border-radius:19px;padding:9px;display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:11px
+}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.filter-btn{
+  border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 11px;border-radius:10px;cursor:pointer;transition:.2s
+}
+.seg button:hover,.filter-btn:hover{color:var(--text);background:rgba(255,255,255,.055)}
+.seg button.active{color:var(--text);background:rgba(107,130,255,.18);border-color:rgba(113,139,255,.28)}
+.tools{display:flex;gap:7px;align-items:center}
+.search{width:210px;height:36px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:11px;color:var(--text);padding:0 11px;outline:none}
+.search:focus{border-color:rgba(115,140,255,.55);box-shadow:0 0 0 3px rgba(106,130,255,.08)}
+.users{display:grid;gap:9px}
+.user-card{border-radius:22px;overflow:hidden;transition:transform .25s,border-color .25s,background .25s}
+.user-card:hover{transform:translateY(-2px);border-color:rgba(119,145,255,.30);background:var(--glass-hover)}
+.user-main{
+  padding:14px 16px;display:grid;grid-template-columns:56px 1.1fr 1.35fr .8fr .85fr 32px;
+  gap:12px;align-items:center;cursor:pointer
+}
+.medal{font-size:16px;color:var(--muted)}
+.identity{display:flex;align-items:center;gap:11px;min-width:0}
+.avatar{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:.04em;background:linear-gradient(135deg,rgba(100,131,255,.30),rgba(202,113,255,.17));border:1px solid var(--line)}
+.identity .name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.state{font-size:10px;color:var(--muted);margin-top:4px}.state.on{color:var(--green)}
+.quota-top{display:flex;justify-content:space-between;gap:10px;color:var(--text-2);font-size:11px}.track{height:6px;border-radius:99px;background:rgba(255,255,255,.065);overflow:hidden;margin-top:8px}.track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--blue),var(--purple))}
+.quick b{display:block;font-size:13px;font-weight:680}.quick span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.chev{color:var(--muted);transition:.26s}.user-card.open .chev{transform:rotate(180deg);color:var(--blue)}
+.detail{max-height:0;overflow:hidden;transition:max-height .46s cubic-bezier(.2,.8,.2,1)}.user-card.open .detail{max-height:720px}
+.detail-inner{border-top:1px solid var(--line-2);padding:12px 16px 17px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.mini{border:1px solid var(--line-2);border-radius:16px;padding:13px;background:rgba(255,255,255,.022)}.mini h4{margin:0 0 10px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.09em}.mini .big{font-size:17px;font-weight:700}.kv{display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:var(--muted);font-size:10px}.kv b{font-weight:600;color:var(--text-2);text-align:right}
+.personal{display:grid;grid-template-columns:1.08fr .92fr;gap:12px}
+.personal-main{border-radius:28px;padding:22px;display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center}
+.ring{--p:0;width:160px;height:160px;border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(from 225deg,var(--cyan),var(--blue) calc(var(--p)*.72%),var(--purple) calc(var(--p)*1%),rgba(255,255,255,.065) 0)}
+.ring::before{content:"";position:absolute;inset:13px;border-radius:50%;background:var(--glass-strong);backdrop-filter:blur(24px);border:1px solid var(--line)}
+.ring-content{z-index:2;text-align:center}.ring-content b{font-size:28px;font-weight:750}.ring-content span{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.personal-copy h3{margin:0;font-size:25px;font-weight:720;letter-spacing:-.035em}.personal-copy p{color:var(--muted);font-size:12px;line-height:1.7;margin:7px 0 0}.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:15px}.pstat{border:1px solid var(--line-2);border-radius:13px;padding:10px;background:rgba(255,255,255,.022)}.pstat span{display:block;color:var(--muted);font-size:9px}.pstat b{display:block;font-size:12px;margin-top:5px}
+.account-picker{border-radius:28px;padding:19px}.account-picker h3{margin:0;font-size:16px}.account-picker p{color:var(--muted);font-size:11px;line-height:1.7}.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.chip{border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--text-2);padding:8px 11px;border-radius:11px;cursor:pointer;transition:.2s}.chip:hover,.chip.active{background:rgba(105,128,255,.14);border-color:rgba(109,137,255,.38);color:var(--text)}
+.client-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+.platform{
+  border-radius:28px;padding:20px;overflow:hidden;transition:transform .34s cubic-bezier(.2,.8,.2,1),background .34s,border-color .34s;
+  min-height:230px
+}
+.platform:hover,.platform.open{transform:translateY(-4px);border-color:rgba(117,145,255,.32);background:var(--glass-hover)}
+.platform-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.osicon{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-size:25px;background:rgba(255,255,255,.055);border:1px solid var(--line)}
+.hover-note{color:var(--muted);font-size:9px;border:1px solid var(--line-2);border-radius:999px;padding:5px 7px}
+.platform h3{font-size:20px;margin:15px 0 5px;font-weight:720;letter-spacing:-.035em}
+.platform>p{font-size:11px;line-height:1.65;color:var(--muted);margin:0;min-height:54px}
+.platform-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:13px}.platform-tags span{font-size:9px;color:var(--text-2);padding:5px 7px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.02)}
+.tool-drawer{
+  max-height:0;opacity:0;transform:translateY(10px);overflow:hidden;
+  transition:max-height .46s cubic-bezier(.2,.8,.2,1),opacity .24s,transform .36s;
+}
+.platform:hover .tool-drawer,.platform.open .tool-drawer{max-height:620px;opacity:1;transform:translateY(0)}
+.tool-list{display:grid;gap:7px;padding-top:15px;margin-top:15px;border-top:1px solid var(--line-2)}
+.tool{
+  display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:9px;
+  border:1px solid var(--line-2);border-radius:14px;background:rgba(255,255,255,.018);transition:.2s
+}
+.tool:hover{background:rgba(255,255,255,.055);border-color:rgba(116,143,255,.29);transform:translateX(2px)}
+.tool-logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:780;font-size:11px;background:linear-gradient(135deg,rgba(94,126,255,.28),rgba(204,108,255,.14))}
+.tool b{display:block;font-size:12px;font-weight:680}.tool small{display:block;color:var(--muted);font-size:9px;line-height:1.45;margin-top:3px}.tool .arrow{color:var(--muted);font-size:12px}
+.reco{display:inline-flex;align-items:center;gap:5px;font-size:8px;color:#cfe4ff;background:rgba(90,130,255,.14);border:1px solid rgba(104,140,255,.20);border-radius:999px;padding:3px 5px;margin-left:4px}
+html[data-theme="light"] .reco{color:#3d5cb3}
+.privacy{border-radius:28px;padding:19px 21px;display:grid;grid-template-columns:46px 1fr;gap:14px;align-items:start}.shield{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(75,225,155,.18),rgba(75,140,255,.17));border:1px solid var(--line)}.privacy h3{margin:0;font-size:15px}.privacy p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.75}.privacy b{color:var(--text-2)}
+.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:28px}
+@media(max-width:1080px){
+  .hero{grid-template-columns:1fr}.hero-visual{height:300px}.bento{grid-template-columns:repeat(2,1fr)}
+  .user-main{grid-template-columns:52px 1.1fr 1.3fr .8fr 32px}.quick.hide-lg{display:none}
+  .detail-inner{grid-template-columns:repeat(2,1fr)}.personal{grid-template-columns:1fr}.client-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+  .wrap{width:min(100% - 18px,1400px);padding-top:9px}.topbar{top:7px}.brand small,.toplinks{display:none}
+  .hero{min-height:430px;padding:38px 6px 10px}.hero-visual{display:none}.hero h1{font-size:clamp(43px,14vw,66px)}
+  .bento{grid-template-columns:1fr 1fr;gap:8px}.metric{min-height:112px;padding:15px}.metric strong{font-size:22px}
+  .toolbar{align-items:flex-start;flex-direction:column}.tools{width:100%}.search{width:100%}
+  .user-main{grid-template-columns:38px 1fr 30px;padding:13px}.user-main>.quota,.user-main>.quick{display:none}
+  .detail-inner{grid-template-columns:1fr}.personal-main{grid-template-columns:1fr;text-align:center}.ring{margin:auto}.pstats{grid-template-columns:1fr 1fr;text-align:left}
+  .client-grid{grid-template-columns:1fr}.platform{min-height:auto}.platform .tool-drawer{max-height:none;opacity:1;transform:none}.hover-note{display:none}
+  .privacy{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.mesh::before,.mesh::after,.orb,.radar,.radar-content{animation:none!important}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="mesh"></div><div class="orb"></div></div><div class="grid-noise"></div>
+<div class="wrap">
+
+<header class="topbar glass spotlight">
+  <div class="brand"><div class="mark">LX</div><div><strong>线路中心</strong><small>PRISM · Usage & Client Hub</small></div></div>
+  <nav class="toplinks"><button data-go="overview">总览</button><button data-go="usage">用量</button><button data-go="clients">客户端</button></nav>
+  <button class="theme" id="themeBtn">◐ 跟随系统</button>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="kicker"><i class="live-dot"></i><span id="healthText">正在连接服务端…</span></div>
+    <h1><span class="soft">更轻、更透、</span><br>更像一个真正的控制台。</h1>
+    <p>一个连续页面完成流量、在线状态、个人配额和客户端入口。页面只读取统计接口，不输出 Sub ID、UUID、API Token 或节点明文。</p>
+    <div class="hero-actions"><button class="primary" data-go="usage">查看我的用量</button><button class="secondary" data-go="clients">选择客户端</button></div>
+  </div>
+  <div class="hero-visual glass spotlight">
+    <div class="radar"><div class="radar-content"><b id="heroOnline">—</b><span>当前在线</span></div></div>
+  </div>
+</section>
+
+<section class="section" id="overview">
+  <div class="section-head"><div><h2>实时总览</h2><p>服务端统一采样，访问人数不会改变速度统计。</p></div><span class="sample" id="sampleAt">—</span></div>
+  <div class="bento">
+    <div class="metric big glass spotlight"><span class="label">总流量</span><strong id="sumTraffic">—</strong><small>当前面板累计</small></div>
+    <div class="metric glass spotlight"><span class="label">在线用户</span><strong id="sumOnline">—</strong><small id="sumUsers">—</small></div>
+    <div class="metric glass spotlight"><span class="label">实时下行</span><strong id="sumDown">—</strong><small id="sumUp">上行 —</small></div>
+    <div class="metric glass spotlight"><span class="label">最近采样</span><strong id="sumUpdated">—</strong><small>后台统一采样</small></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>用户与流量</h2><p>不分页；排序只改变当前列表顺序。点击用户可展开详情。</p></div></div>
+  <div class="toolbar glass spotlight">
+    <div class="seg">
+      <button class="active" data-sort="used">流量</button><button data-sort="month_sec">本月在线</button>
+      <button data-sort="speed">实时速度</button><button data-sort="remaining">剩余流量</button>
+    </div>
+    <div class="tools"><input class="search" id="search" placeholder="搜索用户"><button class="filter-btn" id="onlineOnly">仅在线</button></div>
+  </div>
+  <div class="users" id="users"><div class="user-card glass" style="padding:26px;text-align:center;color:var(--muted)">正在加载…</div></div>
+</section>
+
+<section class="section" id="usage">
+  <div class="section-head"><div><h2>我的用量</h2><p>把旧订阅信息页里有价值的余额信息放在这里。</p></div></div>
+  <div class="personal">
+    <div class="personal-main glass spotlight">
+      <div class="ring" id="usageRing"><div class="ring-content"><b id="usagePercent">—</b><span>配额占用</span></div></div>
+      <div class="personal-copy">
+        <h3 id="personalName">请选择用户</h3><p id="personalDesc">仅展示统计，不展示订阅凭据。</p>
+        <div class="pstats">
+          <div class="pstat"><span>已使用</span><b id="pUsed">—</b></div>
+          <div class="pstat"><span>剩余</span><b id="pRemain">—</b></div>
+          <div class="pstat"><span>本月在线</span><b id="pMonth">—</b></div>
+          <div class="pstat"><span>到期</span><b id="pExpiry">—</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="account-picker glass spotlight"><h3>选择账号</h3><p>当前仍是共享看板权限；如果下一步做“每人只能看自己”，需要后端增加独立访问码，而不是靠前端隐藏。</p><div class="chips" id="chips"></div></div>
+  </div>
+</section>
+
+<section class="section" id="clients">
+  <div class="section-head"><div><h2>客户端中心</h2><p>桌面端悬停展开；手机端直接展开。优先链接官方 GitHub / App Store。</p></div></div>
+  <div class="client-grid">
+
+    <article class="platform glass spotlight" data-platform>
+      <div class="platform-top"><div class="osicon">🪟</div><span class="hover-note">悬停展开</span></div>
+      <h3>Windows</h3><p>优先选择与当前 VLESS / Xray / Reality 体系兼容的客户端；Clash/Mihomo 客户端适合使用对应格式配置时使用。</p>
+      <div class="platform-tags"><span>Windows 10/11</span><span>Xray</span><span>Mihomo</span></div>
+      <div class="tool-drawer"><div class="tool-list">
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/2dust/v2rayN/releases"><span class="tool-logo">VN</span><span><b>v2rayN <i class="reco">推荐</i></b><small>官方 GitHub · Xray / sing-box · 适合 VLESS / XTLS</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/hiddify/hiddify-app"><span class="tool-logo">HD</span><span><b>Hiddify</b><small>开源多平台 · VLESS / Reality / sing-box</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/clash-verge-rev/clash-verge-rev/releases"><span class="tool-logo">CV</span><span><b>Clash Verge Rev</b><small>Mihomo · Windows/macOS/Linux · 配置格式不同于原生 VLESS URL</small></span><span class="arrow">↗</span></a>
+      </div></div>
+    </article>
+
+    <article class="platform glass spotlight" data-platform>
+      <div class="platform-top"><div class="osicon">🤖</div><span class="hover-note">悬停展开</span></div>
+      <h3>Android</h3><p>Android 不止 v2rayNG。这里区分 Xray、sing-box 和多平台方案，避免把所有客户端说成同一种配置逻辑。</p>
+      <div class="platform-tags"><span>Android</span><span>Xray</span><span>sing-box</span></div>
+      <div class="tool-drawer"><div class="tool-list">
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/2dust/v2rayNG/releases"><span class="tool-logo">VG</span><span><b>v2rayNG <i class="reco">推荐</i></b><small>官方 GitHub · Xray / VLESS / XTLS</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/hiddify/hiddify-app"><span class="tool-logo">HD</span><span><b>Hiddify</b><small>多平台 · Reality / VLESS · 订阅格式兼容面广</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/MatsuriDayo/NekoBoxForAndroid/releases"><span class="tool-logo">NB</span><span><b>NekoBox for Android</b><small>sing-box 通用客户端 · 建议从官方 GitHub Releases 获取</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/SagerNet/sing-box-for-android"><span class="tool-logo">SB</span><span><b>sing-box for Android</b><small>SagerNet 官方 Android 客户端</small></span><span class="arrow">↗</span></a>
+      </div></div>
+    </article>
+
+    <article class="platform glass spotlight" data-platform>
+      <div class="platform-top"><div class="osicon">🍎</div><span class="hover-note">悬停展开</span></div>
+      <h3>iOS / iPadOS</h3><p>iOS 工具生态与 Android 不同：既有 App Store 商业工具，也有开源多平台客户端。是否支持你的具体 Reality 参数，应以当前版本为准。</p>
+      <div class="platform-tags"><span>App Store</span><span>规则代理</span><span>Reality</span></div>
+      <div class="tool-drawer"><div class="tool-list">
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/us/app/shadowrocket/id932747118"><span class="tool-logo">SR</span><span><b>Shadowrocket · 小火箭</b><small>App Store 付费工具 · 常见 iOS 规则代理客户端</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349"><span class="tool-logo">ST</span><span><b>Stash</b><small>App Store 付费 · Rule-based / Clash 风格配置</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://apps.apple.com/us/app/quantumult-x/id1443988620"><span class="tool-logo">QX</span><span><b>Quantumult X</b><small>App Store 付费 · 当前版本说明包含 Reality TLS 支持</small></span><span class="arrow">↗</span></a>
+        <a class="tool" target="_blank" rel="noopener noreferrer" href="https://github.com/hiddify/hiddify-app"><span class="tool-logo">HD</span><span><b>Hiddify <i class="reco">开源</i></b><small>iOS / Android / Windows / macOS · VLESS / Reality</small></span><span class="arrow">↗</span></a>
+      </div></div>
+    </article>
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="privacy glass spotlight"><div class="shield">🛡</div><div><h3>前端隐私边界</h3><p><b>这个页面不应该成为新的订阅泄露点。</b> 它只展示统计和官方客户端下载入口；Sub ID、UUID、API Token、节点 URI 继续留在服务端或由你单独发给对应用户。你的公网访问层仍继续使用 HTTPS + 随机长路径 + Basic Auth。</p></div></div>
+</section>
+
+<div class="footer">Board 2.4 Prism · One-page glass dashboard</div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let data=null, mode='used', onlineOnly=false, search='', selectedId=null;
+const api=new URL('api/board',location.href); const key=new URLSearchParams(location.search).get('key'); if(key) api.searchParams.set('key',key);
+
+const themeOrder=['system','dark','light'], themeKey='xui-board-theme';
+function actualTheme(t){return t==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):t}
+function applyTheme(t){
+  document.documentElement.dataset.theme=actualTheme(t);
+  $('#themeColor').content=actualTheme(t)==='dark'?'#090b12':'#edf3fb';
+  $('#themeBtn').textContent=t==='system'?'◐ 跟随系统':t==='dark'?'🌙 深色':'☀️ 浅色';
+}
+let theme=localStorage.getItem(themeKey)||'system'; if(!themeOrder.includes(theme))theme='system'; applyTheme(theme);
+$('#themeBtn').onclick=()=>{theme=themeOrder[(themeOrder.indexOf(theme)+1)%themeOrder.length];localStorage.setItem(themeKey,theme);applyTheme(theme)};
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{if(theme==='system')applyTheme('system')});
+
+$$('[data-go]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'}));
+
+document.addEventListener('pointermove',e=>{
+  if(matchMedia('(pointer:fine)').matches){
+    const el=e.target.closest('.spotlight'); if(!el)return;
+    const r=el.getBoundingClientRect(); el.style.setProperty('--mx',`${e.clientX-r.left}px`); el.style.setProperty('--my',`${e.clientY-r.top}px`);
+  }
+},{passive:true});
+
+$$('[data-platform]').forEach(card=>{
+  card.addEventListener('click',e=>{
+    if(matchMedia('(hover:none)').matches && !e.target.closest('a')) card.classList.toggle('open');
+  });
+});
+
+function bytes(n){
+  n=Number(n||0); if(!Number.isFinite(n)||n<0)n=0;
+  if(n<1024)return Math.round(n)+' B';
+  const units=['KB','MB','GB','TB']; let v=n/1024,i=0;
+  while(v>=1024&&i<units.length-1){v/=1024;i++}
+  return (v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+' '+units[i];
+}
+const speed=n=>bytes(n)+'/s';
+function dur(sec){
+  sec=Math.max(0,Number(sec||0)); const d=Math.floor(sec/86400); sec%=86400;
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);
+  return d?`${d}天 ${h}小时`:h?`${h}小时 ${m}分`:`${m}分钟`;
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function expiry(ms){const n=Number(ms||0);if(!n)return'长期有效';const d=new Date(n);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('zh-CN')}
+function rank(i){return i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}
+function initials(name){return esc(String(name||'?').slice(0,2).toUpperCase())}
+function sortValue(r){
+  if(mode==='speed')return Number(r.up_speed||0)+Number(r.down_speed||0);
+  if(mode==='remaining')return r.quota?Number(r.remaining||0):Number.MAX_SAFE_INTEGER;
+  return Number(r[mode]||0);
+}
+function visibleRows(){
+  let rr=[...(data?.rows||[])];
+  if(onlineOnly)rr=rr.filter(x=>x.online);
+  if(search){const q=search.toLowerCase();rr=rr.filter(x=>String(x.name||'').toLowerCase().includes(q))}
+  rr.sort((a,b)=>sortValue(b)-sortValue(a));
+  return rr;
+}
+function details(r){
+  return `<div class="detail"><div class="detail-inner">
+  <div class="mini"><h4>流量</h4><div class="big">${bytes(r.used)}</div><div class="kv"><span>上传</span><b>${bytes(r.up)}</b></div><div class="kv"><span>下载</span><b>${bytes(r.down)}</b></div><div class="kv"><span>配额</span><b>${r.quota?Number(r.usage_pct||0).toFixed(1)+'%':'不限额'}</b></div></div>
+  <div class="mini"><h4>实时</h4><div class="big" style="color:${r.online?'var(--green)':'var(--text-2)'}">${r.online?'在线':'离线'}</div><div class="kv"><span>上行</span><b>${speed(r.up_speed)}</b></div><div class="kv"><span>下行</span><b>${speed(r.down_speed)}</b></div></div>
+  <div class="mini"><h4>在线时长</h4><div class="big">${dur(r.month_sec)}</div><div class="kv"><span>今日</span><b>${dur(r.today_sec)}</b></div><div class="kv"><span>累计</span><b>${dur(r.total_sec)}</b></div><div class="kv"><span>最后在线</span><b>${r.last_seen?esc(r.last_seen):'暂无'}</b></div></div>
+  <div class="mini"><h4>账户</h4><div class="big">${r.enabled?'可用':'已停用'}</div><div class="kv"><span>剩余</span><b>${r.quota?bytes(r.remaining):'不限额'}</b></div><div class="kv"><span>到期</span><b>${expiry(r.expiry)}</b></div></div>
+  </div></div>`;
+}
+function renderUsers(){
+  const box=$('#users'),rr=visibleRows();
+  if(!rr.length){box.innerHTML='<div class="user-card glass" style="padding:25px;text-align:center;color:var(--muted)">没有符合条件的用户</div>';return}
+  box.innerHTML=rr.map((r,i)=>{
+    const pct=Math.max(0,Math.min(100,Number(r.usage_pct||0)));
+    return `<article class="user-card glass spotlight" data-id="${esc(r.id)}">
+      <div class="user-main">
+        <div class="medal">${rank(i)}</div>
+        <div class="identity"><div class="avatar">${initials(r.name)}</div><div style="min-width:0"><div class="name">${esc(r.name)}</div><div class="state ${r.online?'on':''}">${r.online?'● 在线':'● 离线'}</div></div></div>
+        <div class="quota"><div class="quota-top"><span>${bytes(r.used)}${r.quota?' / '+bytes(r.quota):' / 不限额'}</span><span>${r.quota?'剩 '+bytes(r.remaining):''}</span></div><div class="track"><i style="width:${r.quota?pct:0}%"></i></div></div>
+        <div class="quick"><b>${speed(r.down_speed)}</b><span>实时下行</span></div>
+        <div class="quick hide-lg"><b>${dur(r.month_sec)}</b><span>本月在线</span></div>
+        <div class="chev">⌄</div>
+      </div>${details(r)}
+    </article>`;
+  }).join('');
+  $$('.user-card').forEach(card=>{
+    const main=card.querySelector('.user-main');
+    if(main)main.onclick=()=>card.classList.toggle('open');
+  });
+}
+function renderPersonal(){
+  const all=data?.rows||[]; if(!all.length)return;
+  if(!selectedId||!all.some(x=>String(x.id)===String(selectedId)))selectedId=String(all[0].id);
+  const r=all.find(x=>String(x.id)===String(selectedId))||all[0];
+  const pct=r.quota?Math.max(0,Math.min(100,Number(r.usage_pct||0))):0;
+  $('#usageRing').style.setProperty('--p',pct); $('#usagePercent').textContent=r.quota?pct.toFixed(1)+'%':'∞';
+  $('#personalName').textContent=r.name||'—'; $('#personalDesc').textContent=r.online?'当前在线；统计来自服务端统一采样。':'当前离线；统计保留到最近一次服务端采样。';
+  $('#pUsed').textContent=bytes(r.used); $('#pRemain').textContent=r.quota?bytes(r.remaining):'不限额'; $('#pMonth').textContent=dur(r.month_sec); $('#pExpiry').textContent=expiry(r.expiry);
+  $('#chips').innerHTML=all.map(x=>`<button class="chip ${String(x.id)===String(selectedId)?'active':''}" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('');
+  $$('#chips .chip').forEach(b=>b.onclick=()=>{selectedId=b.dataset.id;renderPersonal()});
+}
+function render(){
+  if(!data)return;const m=data.meta||{};
+  $('#sumTraffic').textContent=bytes(m.total_used);$('#sumOnline').textContent=m.online_clients??0;$('#sumUsers').textContent=`共 ${m.total_clients??0} 个用户`;
+  $('#sumDown').textContent=speed(m.down_speed);$('#sumUp').textContent='上行 '+speed(m.up_speed);$('#sumUpdated').textContent=m.panel_sample_at||'—';
+  $('#heroOnline').textContent=m.online_clients??0;$('#sampleAt').textContent='采样 '+(m.panel_sample_at||'—');$('#healthText').textContent=m.stale?'数据延迟':'数据正常';
+  renderUsers();renderPersonal();
+}
+async function load(){
+  try{
+    const r=await fetch(api,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    data=await r.json();render();
+  }catch(e){$('#healthText').textContent='数据连接失败'}
+}
+$$('.seg button').forEach(b=>b.onclick=()=>{$$('.seg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.sort;renderUsers()});
+$('#onlineOnly').onclick=()=>{onlineOnly=!onlineOnly;$('#onlineOnly').textContent=onlineOnly?'显示全部':'仅在线';renderUsers()};
+$('#search').oninput=e=>{search=e.target.value.trim();renderUsers()};
+load();setInterval(load,5000);
+})();
+</script>
+</body>
+</html>

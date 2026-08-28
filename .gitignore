@@ -1,0 +1,37 @@
+# Runtime secrets / state
+config.json
+board.db
+snapshot.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Security credentials / generated private access data
+*.htpasswd
+*xui-board-secure-access*
+*credentials*
+*.before-*
+*.backup*
+*.bak
+
+# Certificates / private keys
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local packaging
+*.tar.gz
+*.zip

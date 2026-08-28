@@ -1,0 +1,22 @@
+{
+  "panel_url": "https://127.0.0.1:54321/YOUR_WEB_BASE_PATH",
+  "api_token": "",
+  "username": "",
+  "password": "",
+  "verify_tls": false,
+  "request_timeout": 10,
+  "web_host": "127.0.0.1",
+  "web_port": 8088,
+  "poll_interval_seconds": 5,
+  "collector_max_credit_seconds": 90,
+  "timezone": "UTC",
+  "board_title": "3x-ui Usage Dashboard",
+  "board_path": "/",
+  "access_key": "",
+  "show_email": false,
+  "display_names": {
+    "alice": "Alice",
+    "bob": "Bob"
+  },
+  "hidden_clients": []
+}
